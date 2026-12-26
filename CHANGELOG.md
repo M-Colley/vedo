@@ -7,6 +7,8 @@ All notable changes to the project will be documented in this file.
 
 ## Changes and Fixes
 
+- Fix the logical `Volume.operation()` (`and`, `or`, `xor`, `nand`, `nor`) on volumes with different bounds:
+  the common grid stopped short of the upper bounds.
 - Fix `Mesh.geodesic()` returning an empty line on meshes made of quads, such as `Grid()`.
 - Fix `crop()` of a `Volume` or `Image` after an earlier `crop()` or `pad()`: it kept the wrong region.
 - Fix `Volume.slab()` after `crop()` or `pad()`: it combined the wrong slices or crashed.
