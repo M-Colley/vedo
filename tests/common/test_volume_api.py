@@ -93,3 +93,18 @@ def test_volume_alpha_list() -> None:
 def test_volume_alpha_scalar() -> None:
     vol = _make_vol()
     vol.alpha(0.5)  # should not raise
+
+
+# ── Volume legacy .vtk round trip ────────────────────────────────────────────
+
+@pytest.mark.parametrize("loader", [vedo.load, vedo.Volume])
+def test_volume_vtk_roundtrip(tmp_path, loader) -> None:
+    vol = vedo.Volume(np.arange(60.0).reshape(3, 4, 5), spacing=(1, 2, 3), origin=(1, 1, 1))
+    path = str(tmp_path / "volume.vtk")
+    vol.write(path)
+    loaded = loader(path)
+
+    assert isinstance(loaded, vedo.Volume)
+    assert np.allclose(loaded.spacing(), vol.spacing())
+    assert np.allclose(loaded.origin(), vol.origin())
+    assert np.allclose(loaded.tonumpy(), vol.tonumpy())

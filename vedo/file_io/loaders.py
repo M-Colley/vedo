@@ -344,6 +344,10 @@ def _load_file(filename, unpack, *, conversion_target=None):
             objt = vedo.UnstructuredGrid(routput)
         elif conversion_target == "vts" and isinstance(routput, vtki.vtkStructuredGrid):
             objt = vedo.StructuredGrid(routput)
+        elif conversion_target in (None, "vti", "mhd", "tif", "npy") and isinstance(
+            routput, vtki.vtkImageData
+        ):
+            objt = Volume(routput)
 
         else:
             objt = Mesh(routput)
@@ -1130,6 +1134,13 @@ def loadImageData(filename: str | os.PathLike) -> vtki.vtkImageData | None:
         reader = vtki.new("MetaImageReader")
     elif ".dem" in filename.lower():
         reader = vtki.new("DEMReader")
+    elif filename.lower().endswith(".vtk"):
+        reader = vtki.new("StructuredPointsReader")
+        reader.SetFileName(filename)
+        if not reader.IsFileStructuredPoints():
+            vedo.logger.error(f"sorry, no volume in VTK file {filename}")
+            return None
+        reader.ReadAllScalarsOn()
     elif ".nii" in filename.lower():
         reader = vtki.new("NIFTIImageReader")
     elif ".nrrd" in filename.lower():
