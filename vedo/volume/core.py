@@ -390,8 +390,7 @@ class Volume(VolumeAlgorithms, VolumeVisual, VolumeSlicingMixin):
         """Return a clone copy of the Volume. Alias of `copy()`."""
         if deep:
             newimg = vtki.vtkImageData()
-            newimg.CopyStructure(self.dataset)
-            newimg.CopyAttributes(self.dataset)
+            newimg.DeepCopy(self.dataset)
             newvol = Volume(newimg)
         else:
             newvol = Volume(self.dataset)
@@ -831,7 +830,11 @@ class Volume(VolumeAlgorithms, VolumeVisual, VolumeSlicingMixin):
                 bz0 = int((d[2] - 1) * bottom)
             if top is not None:
                 bz1 = int((d[2] - 1) * (1 - top))
-            extractVOI.SetVOI(bx0, bx1, by0, by1, bz0, bz1)
+            # the extent of a cropped or padded volume does not start at 0
+            x0, y0, z0 = self.dataset.GetExtent()[::2]
+            extractVOI.SetVOI(
+                x0 + bx0, x0 + bx1, y0 + by0, y0 + by1, z0 + bz0, z0 + bz1
+            )
         extractVOI.Update()
         self._update(extractVOI.GetOutput())
 
@@ -1066,10 +1069,11 @@ class Volume(VolumeAlgorithms, VolumeVisual, VolumeSlicingMixin):
 
                 image = vtki.vtkImageData()
                 image.SetDimensions(dims)
+                # n points are separated by n - 1 intervals
                 spacing = (
-                    (b[1] - b[0]) / dims[0],
-                    (b[3] - b[2]) / dims[1],
-                    (b[5] - b[4]) / dims[2],
+                    (b[1] - b[0]) / max(dims[0] - 1, 1),
+                    (b[3] - b[2]) / max(dims[1] - 1, 1),
+                    (b[5] - b[4]) / max(dims[2] - 1, 1),
                 )
                 image.SetSpacing(spacing)
                 image.SetOrigin((b[0], b[2], b[4]))
