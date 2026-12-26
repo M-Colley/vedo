@@ -7,6 +7,9 @@ All notable changes to the project will be documented in this file.
 
 ## Changes and Fixes
 
+- Fix `crop()` of a `Volume` or `Image` after an earlier `crop()` or `pad()`: it kept the wrong region.
+- Fix `Volume.slab()` after `crop()` or `pad()`: it combined the wrong slices or crashed.
+  `slab_bounding_box` now matches the bounds of the volume.
 - Fix `utils.triangle_solver()` returning impossible triangles with a negative or zero side
   when given two sides and the angle opposite to one of them.
 - Fix `utils.closest()` returning the distances to all the points instead of to the closest ones,
