@@ -9,23 +9,40 @@ All notable changes to the project will be documented in this file.
 
 - Fix the logical `Volume.operation()` (`and`, `or`, `xor`, `nand`, `nor`) on volumes with different bounds:
   the common grid stopped short of the upper bounds.
+- Fix `Mesh.geodesic()` returning an empty line on meshes made of quads, such as `Grid()`.
+- Fix `crop()` of a `Volume` or `Image` after an earlier `crop()` or `pad()`: it kept the wrong region.
+- Fix `Volume.slab()` after `crop()` or `pad()`: it combined the wrong slices or crashed.
+  `slab_bounding_box` now matches the bounds of the volume.
+- Fix `utils.triangle_solver()` returning impossible triangles with a negative or zero side
+  when given two sides and the angle opposite to one of them.
+- Fix `utils.closest()` returning the distances to all the points instead of to the closest ones,
+  unless `use_tree` was set.
 - Fix `project_on_plane()` ignoring the intercept `point` for the cartesian planes `"x"`, `"y"` and `"z"`.
+- Fix `densify()` adding a spurious point at the origin at each iteration, plus further points
+  between the origin and the cloud when `niter` > 1 (issue #1114).
 - Fix `reorient()` on `Assembly` and `Image`: it rotated around the wrong axis, and any
   later `pos()`, `shift()`, `rotate_*()` or `scale()` discarded the new orientation.
 - `Plotter.show()` added the global axes to the last created plotter instead of
   the one being shown, so an earlier plotter lost its axes (issue #1201).
+- Buttons were also pressed by the picks made for hover legends and mouse callbacks,
+  so moving the mouse over a button pressed it and one click pressed it several times (issues #995 and #1034).
 - `make_bands()` returned an empty array when all input values are equal
   (or the input has a single element) instead of one value per input.
 - `transform_point()` and `move()` of a single point in `LinearTransform` and
   `NonLinearTransform` no longer round the result to single precision.
+- `Line.reverse()`, and so `Line.mirror()`, moved the points but not their point data, leaving
+  scalars and colors on the wrong points.
 - Preserve viewport layout, cameras, and object placement in NumPy scene round trips.
 - Fix `Spline(easing="InCubic")`, which squared the parameter (same as `InQuad`) instead of cubing it.
 - Fix `Arc` ignoring `c` and `alpha`, and returning a wrong `length()` and `eval()` because `alpha` was stored in `is_closed`. The default color is now `k3`, as declared in the signature (issue #1339).
 - Fix viewport-specific clearing and finalize offscreen render windows on close.
 - Fix `minbin` in `print_histogram()` and `CornerHistogram()` so the remaining bins retain their correct positions and counts.
 - Fix `Histogram1D(density=True)` for non-uniform `bins` and for `weights`: each bin is now divided by its own width and by the total weight, as `numpy.histogram(density=True)` does when all entries lie inside the range (issue #1340).
+- `clone()` of a `Volume`, `RectilinearGrid`, `StructuredGrid` or `ExplicitStructuredGrid` shared the data
+  arrays with the original, so editing the clone's voxels or point data changed both.
 - Return a nonzero CLI status when conversion fails, and support BYU and VTS output.
 - Fix `pie_chart()` raising `IndexError` when given a single fraction.
+- Fix `cut_with_line()` returning the mesh uncut, and do not modify the input list.
 - Return "inf"/"-inf" from `utils.precision` for infinite values instead of raising `OverflowError`, e.g. when printing a mesh with an `inf` in a point-data array.
 - Validate NumPy mesh coordinates and polygon/line connectivity before VTK
   reconstruction, including legacy inputs and nested scene assemblies. Reject
@@ -34,6 +51,8 @@ All notable changes to the project will be documented in this file.
 - `utils.get_uv()` raised `LinAlgError` for faces smaller than ~1e-3 lying in a coordinate plane;
   it now uses the 2x2 minor with the largest determinant instead of an absolute threshold.
 - Fix `fit_circle()` raising `ValueError` for 2D points. The center now has the dimension of the input (issue #1341).
+- Fix `fit_line()`, `fit_circle()`, `fit_plane()` and `fit_sphere()` returning wrong results for point
+  clouds far from the origin, by computing in double precision (`fit_sphere()` also centers the data).
 - Preserve per-point colors in `Tube` when consecutive points coincide, including repeated endpoints and line meshes.
 - Export NumPy scenes, including the `E` shortcut, using versioned JSON metadata
   and pickle-free arrays. Newly saved `.npy`/`.npz` scenes load without enabling
