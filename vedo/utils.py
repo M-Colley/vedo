@@ -1680,6 +1680,7 @@ def segment_segment_distance(p1, p2, q1, q2):
 def closest(point, points, n=1, return_ids=False, use_tree=False):
     """
     Returns the distances and the closest point(s) to the given set of points.
+    The distances are those of the returned points, in the same order.
     Needs `scipy.spatial` library.
 
     Args:
@@ -1697,6 +1698,7 @@ def closest(point, points, n=1, return_ids=False, use_tree=False):
     if n == 1:
         dists = distance.cdist([point], points)
         closest_idx = np.argmin(dists)
+        dists = dists[0, closest_idx]
     else:
         if use_tree:
             if isinstance(use_tree, KDTree):  # reuse
@@ -1708,6 +1710,7 @@ def closest(point, points, n=1, return_ids=False, use_tree=False):
         else:
             dists = distance.cdist([point], points)
             closest_idx = np.argsort(dists)[0][:n]
+            dists = dists[:, closest_idx]
     if return_ids:
         return dists, closest_idx
     else:
